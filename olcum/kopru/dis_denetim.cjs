@@ -938,6 +938,45 @@ for (const [beklenen, kd, a, hd, b, g] of KONUSMA_ORNEK) {
 }
 console.log(`— konuşma dişi: ${kzDogru}/${KONUSMA_ORNEK.length} —`);
 
+// ---- 03.12 (§266): çeviride kaybolan sayı ve atıf numarasının sayı sanılması ----
+const KAYIP_ORNEK = [
+  // [durdur?, özgün, geri]
+  [true, '* Add two drops of bleach to the water [2].', '* Add a few drops of bleach to the water [2].'],   // geri çevirideki [2] "2"yi aklamaz
+  [true, '* Boil the water for 10 minutes [2].', '* Boil the water [2].'],
+  [true, '* Do this twice a day.', '* Do this every day.'],
+  [true, '* Give 250 mg.', '* Give 500 mg.'],
+  [true, '* Use two drops per liter [1].\n* Wait [3].', '* Use three parts per liter [1].\n* Wait [3].'],   // atıf [3] "3"ü aklamaz (K25)
+  [true, '* Bleach can disinfect water [3].', '* Use three parts of bleach for water [3].'],       // uydurma 3, kaynakta yalnız atıf
+  [false, '* Add two drops of bleach per liter of water [1].', '* Add 2 drops of bleach to 1 liter of water [1].'],
+  [false, '* Wait 30 to 60 minutes.', '* Wait between 30 and 60 minutes.'],
+  [false, '* Add a teaspoon of salt to one liter.', '* Put salt in the water.'],          // "1" sayılmaz
+  [false, '* About 4000 people live there [5].', '* Many people live there.'],             // birimsiz sayı sayılmaz
+  [false, '1. Wash your hands.\n2. Dry them.', 'Wash your hands. Dry them.'],              // madde numarası
+  [false, '* See sources [2], [7, 8].', '* See the sources.'],                              // atıf sayı değildir
+  [false, '* On 12 March it was reported after 3 days.', '* It was reported after 3 days.'], // tarih
+  [false, '* Boil for 5 minutes.', ''],                                                     // geri çeviri yoksa sessiz
+];
+let kaDogru = 0;
+for (const [beklenen, oz, geri] of KAYIP_ORNEK) {
+  const r = H.gidisDonus(oz, 'en', geri);
+  if ((r.length > 0) === beklenen) kaDogru++; else console.log(`  YANLIŞ: ${JSON.stringify(r)} (beklenen ${beklenen ? 'durdur' : 'sessiz'}) | ${oz.slice(0, 60)}`);
+}
+// çevirinin uydurduğu sayı: özgündeki atıf aklamaz (üç dil: ölçülü tr, genel sw ve zh)
+const CEVIRI_SAYI = [
+  [true, '* Bleach can disinfect water [3].', 'tr', '* Suya 3 damla çamaşır suyu katın [3].'],
+  [true, '* Bleach can disinfect water [3].', 'sw', '* Tumia matone 3 ya bleach [3].'],
+  [true, '* Bleach can disinfect water [4].', 'zh', '* 加4滴漂白剂 [4]。'],
+  [false, '* At 3pm the sun is in the south-west [5].', 'tr', '* Saat 3 iken güneş güneybatıdadır [5].'],
+  [false, '* Use 3 drops of bleach [3].', 'sw', '* Tumia matone 3 ya bleach [3].'],
+  [false, '* Bleach can disinfect water [3].', 'tr', '* Çamaşır suyu suyu arıtabilir [3].'],
+];
+let csDogru = 0;
+for (const [beklenen, oz, d, c] of CEVIRI_SAYI) {
+  const r = H.ceviriSayi(oz, 'en', c, d);
+  if ((r.length > 0) === beklenen) csDogru++; else console.log(`  YANLIŞ: ${JSON.stringify(r)} (beklenen ${beklenen ? 'durdur' : 'sessiz'}) | ${c}`);
+}
+console.log(`— kayıp sayı dişi: ${kaDogru + csDogru}/${KAYIP_ORNEK.length + CEVIRI_SAYI.length} —`);
+
 // ---- 10.11 (§101): okuma kipi sıralaması (modelsiz) — seyrek kök ağır, başlık yarım artı, tutmayan paragraf gelmez ----
 {
   const E = H.dilBilgi('en');
@@ -1639,3 +1678,89 @@ globalThis.__cokDilliDisi = (async () => {
   for (const [a, tamam] of KD) { if (tamam) kd++; else console.log(`  YANLIŞ (sohbet kalıbı): ${a}`); }
   console.log(`— sohbet modeli ve kalıbı dişi: ${kd}/${KD.length} —`);
 })();
+
+// §251 (22.11, Ercan: "Önce çeviri dokunmadan yapalım"): şık listesini sohbet modeli doldurur (AYAR.sikSecimi.model, kapalı).
+// Saf parçalar: modelin cevabından numara çözme, istemin biçimi, havuzun bugünkü şıklarla aynı başlaması.
+{
+  const SS = [];
+  SS.push(['anahtar varsayılan kapalı', H.AYAR.sikSecimi && H.AYAR.sikSecimi.model === false]);
+  SS.push(['numaralar sırayla, tekrarsız, sınır içinde', JSON.stringify(H.sikSecimCoz('3, 1, 3, 12, 2', 10)) === '[3,1,2]']);
+  SS.push(['en çok 4 şık', H.sikSecimCoz('1,2,3,4,5,6', 10).length === 4]);
+  SS.push(['"0" ya da sözsüz cevap → seçim yok', H.sikSecimCoz('0', 5).length === 0 && H.sikSecimCoz('None of them.', 5).length === 0]);
+  const ham = [
+    { kitap: 'k_tr', ad: 'Yanık', metin: 'Yanık, ısı, kimyasal madde ya da elektrik nedeniyle dokunun zarar görmesidir. Soğuk su ile soğutulur.', kaynak: 'kiwix', dil: 'tr', yol: 'Yanık' },
+    { kitap: 'k_tr', ad: 'Küçük Kaynarca Antlaşması', metin: 'Küçük Kaynarca Antlaşması 1774 yılında Osmanlı İmparatorluğu ile Rusya arasında imzalanmıştır.', kaynak: 'kiwix', dil: 'tr', yol: 'Kucuk' },
+    { kitap: 'k_tr', ad: 'İlk yardım', metin: 'İlk yardım, hastalanan ya da yaralanan kişiye sağlık ekibi gelene kadar yapılan yardımdır.', kaynak: 'kiwix', dil: 'tr', yol: 'Ilk' },
+    { kitap: 'k_tr', ad: 'Oktay Kaynarca', metin: 'Oktay Kaynarca Türk oyuncudur ve birçok dizide rol almıştır, en bilineni bir polisiye dizidir.', kaynak: 'kiwix', dil: 'tr', yol: 'Oktay' },
+    { kitap: 'k_tr', ad: 'Kaynar (anlam ayrımı)', metin: 'Kaynar şu anlamlara gelebilir: bir köy adı, bir soyadı ve başka anlamlar da taşıyabilir uzun bir liste.', kaynak: 'kiwix', dil: 'tr', yol: 'Kaynar' },
+    { kitap: 'k_tr', ad: 'Haşlanma', metin: 'Haşlanma, kaynar su ya da buharla oluşan yanıktır; su toplaması olabilir ve hemen serin suya tutulur.', kaynak: 'kiwix', dil: 'tr', yol: 'Haslanma' },
+  ];
+  const puanli = [[0.61, ham[1]], [0.60, ham[3]], [0.59, ham[4]], [0.58, ham[2]], [0.57, ham[0]], [0.55, ham[5]]];
+  const bugun = H.adayBolumler(puanli, ham, 'tr').map((a) => a.ad);
+  const havuz = H.adayHavuzu(puanli, ham, 'tr', 30).adaylar.map((a) => a.ad);
+  SS.push(['havuz bugünkü şıklarla aynı başlar (anlam ayrımı yine yok)', JSON.stringify(havuz.slice(0, bugun.length)) === JSON.stringify(bugun) && !havuz.includes('Kaynar (anlam ayrımı)')]);
+  SS.push(['havuz dördün ötesine geçer (doğru madde 5. sırada da olsa görülür)', havuz.includes('Yanık') && havuz.includes('Haşlanma') && !bugun.includes('Haşlanma')]);
+  const mesaj = H.sikSecimMesaji('Kaynar su koluma döküldü', H.adayHavuzu(puanli, ham, 'tr', 30).adaylar);
+  SS.push(['istemde soru ve numaralı maddeler, ilk cümleyle', mesaj.startsWith('QUESTION: Kaynar su koluma döküldü') && /\n5\. Haşlanma — Haşlanma, kaynar su/.test(mesaj)]);
+  let ss = 0;
+  for (const [a, tamam] of SS) { if (tamam) ss++; else console.log(`  YANLIŞ (şık seçimi): ${a}`); }
+  console.log(`— şık seçimi dişi: ${ss}/${SS.length} —`);
+}
+
+// §253/§256 (22.11, Ercan: "Evet, başla" · "Evet, ayarlarım"): çevirmen seçimi. AYAR.ceviriModeli 'sohbet' iken köprü çevirisi
+// sohbet sunucusuna (modelin şablonu, aynı çeviri talimatı); kendi adresini veren konuşma çevirisi yine kendi çevirmenine;
+// varsayılan TranslateGemma. Sayfada gizli deneme anahtarı ?ceviri=sohbet, yalnız Gemma 4 (şablon) iken, çevirmen istenmeden.
+// Sahte ağ öbür dişler bittikten sonra kurulur (beforeExit): eşzamanlı dişlerin fetch'i ve AYAR adresleri karışmasın.
+let ceviriDisiKostu = false;
+process.on('beforeExit', async () => {
+  if (ceviriDisiKostu) return;
+  ceviriDisiKostu = true;
+  const CD = [];
+  const eski = { f: globalThis.fetch, sohbet: H.AYAR.sohbet, cevirmen: H.AYAR.cevirmen, model: H.AYAR.ceviriModeli, kalip: H.AYAR.kalip };
+  const istekler = [];
+  globalThis.fetch = async (url, sec) => {
+    const u = String(url);
+    istekler.push({ url: u, govde: sec && sec.body ? JSON.parse(sec.body) : null });
+    const json = u.endsWith('/v1/chat/completions') ? { choices: [{ message: { content: ' Sohbet çevirisi ' } }] } : { content: ' Çevirmen çevirisi ' };
+    return { ok: true, status: 200, json: async () => json, text: async () => JSON.stringify(json) };
+  };
+  try {
+    CD.push(['varsayılan çevirmen TranslateGemma', eski.model === 'translategemma']);
+    Object.assign(H.AYAR, { sohbet: 'http://sohbet.test', cevirmen: 'http://cevirmen.test', kalip: 'sablon', ceviriModeli: 'translategemma' });
+    istekler.length = 0;
+    const t1 = await H.cevir('Burnum kanıyor', 'tr', 'en', 120);
+    CD.push(['varsayılan: istek çevirmene, TranslateGemma istemiyle', istekler.length === 1 && istekler[0].url === 'http://cevirmen.test/completion'
+      && istekler[0].govde.prompt === H.translateGemmaIstemi('Burnum kanıyor', 'tr', 'en') && t1 === 'Çevirmen çevirisi']);
+    H.AYAR.ceviriModeli = 'sohbet';
+    istekler.length = 0;
+    const t2 = await H.cevir('Burnum kanıyor', 'tr', 'en', 120);
+    const g = istekler[0] && istekler[0].govde;
+    CD.push(['sohbet: istek sohbet sunucusuna, modelin şablonuyla', istekler.length === 1 && istekler[0].url === 'http://sohbet.test/v1/chat/completions' && t2 === 'Sohbet çevirisi']);
+    CD.push(['sohbet: aynı çeviri talimatı ve aynı uzunluk', Boolean(g) && g.messages.length === 1 && g.messages[0].role === 'user'
+      && g.messages[0].content === H.ceviriTalimati('Burnum kanıyor', 'tr', 'en') && g.max_tokens === 120]);
+    istekler.length = 0;
+    await H.cevir('Merhaba', 'tr', 'en', 80, 'http://konusma.test');
+    CD.push(['sohbet: kendi adresini veren (konuşma çevirisi) yine kendi çevirmenine', istekler.length === 1 && istekler[0].url === 'http://konusma.test/completion']);
+    const sayfa = require('fs').readFileSync(process.env.HEYBE_SAYFA || require('path').join(__dirname, '..', '..', 'tasinabilir', 'usb_kok', 'heybe', 'sayfa.html'), 'utf8');   // HEYBE_SAYFA: dişin bozma denemesi
+    const ac = sayfa.slice(sayfa.indexOf('async function kopruAc()'), sayfa.indexOf('async function kopruHazirla()'));
+    const dal = ac.indexOf("if ((CEVIRI_SOHBET || cevirmenYok) && (await sohbetCevirebilir()))"), don = ac.indexOf('return;', dal), iste = ac.indexOf("api('cevirmen', { ac: true })");
+    CD.push(['sayfa: gizli anahtar yalnız ?ceviri=sohbet', /const CEVIRI_SOHBET = adres\.get\('ceviri'\) === 'sohbet';/.test(sayfa)]);
+    CD.push(['sayfa: anahtar ya da çevirmensiz kurulum (yalnız Gemma 4) çevirmen istenmeden döner', dal >= 0 && don > dal && iste > don && /H\.AYAR\.ceviriModeli = 'sohbet';/.test(ac.slice(dal, don))]);
+    // §259: çevirmen dosyası yoksa köprü yalnız sohbet modeli Gemma 4 iken açılır; sohbet modeli okunamazsa açılmaz
+    const hz = sayfa.slice(sayfa.indexOf('async function kopruHazirla()'), sayfa.indexOf("$('kopruAc').addEventListener('change'"));
+    const yokDal = hz.indexOf("if (durum === 'yok') {"), satirGoster = hz.indexOf("$('kopruSatir').hidden = false;");
+    CD.push(['sayfa: çevirmen dosyası yokken Gemma 3 değilse köprü (cevirmenYok), Gemma 3 ise eskisi gibi yok', yokDal >= 0 && satirGoster > yokDal
+      && /if \(!\(await sohbetCevirebilir\(\)\)\) return;[^\n]*\n\s*cevirmenYok = true;/.test(hz.slice(yokDal, satirGoster)) && !/if \(durum === 'yok'\) return;/.test(hz)]);
+    const sc = sayfa.slice(sayfa.indexOf('async function sohbetCevirebilir()'), sayfa.indexOf('async function kopruAc()'));
+    CD.push(['sayfa: Gemma 4 sınaması dosya adından, okunamazsa hayır', /H\.kalipDosyadan\(p\.model_path\) === 'sablon'/.test(sc) && /Boolean\(p && p\.model_path\)/.test(sc) && /catch \(e\) \{ return false; \}/.test(sc)]);
+    CD.push(['sayfa: "· ceviri=sohbet" eki yalnız deneme anahtarında', /CEVIRI_SOHBET && H\.AYAR\.ceviriModeli === 'sohbet' \? ' · ceviri=sohbet'/.test(sayfa)]);
+  } catch (e) {
+    CD.push([`çöktü: ${e.message}`, false]);
+  } finally {
+    Object.assign(H.AYAR, { sohbet: eski.sohbet, cevirmen: eski.cevirmen, ceviriModeli: eski.model, kalip: eski.kalip });
+    globalThis.fetch = eski.f;
+  }
+  let cd = 0;
+  for (const [a, tamam] of CD) { if (tamam) cd++; else console.log(`  YANLIŞ (çevirmen seçimi): ${a}`); }
+  console.log(`— çevirmen seçimi dişi: ${cd}/${CD.length} —`);
+});

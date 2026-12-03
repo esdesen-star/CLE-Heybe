@@ -415,6 +415,10 @@
   H.AYAR.benim = `${kok}/benim`;
   H.AYAR.makaleler = `${kok}/api/makaleler`;   // konu uyumu bekçisi (§122): küçük kitabın makale listesi
   const CEVIRMEN = adres.get('cevirmen') || `${kok}/cevirmen`;   // hazır olunca H.AYAR.cevirmen'e girer (dil köprüsü)
+  // §256 (22.11.2026, Ercan: "Evet, ayarlarım" — gerçek 8 GB bilgisayar denemesi): ?ceviri=sohbet → çeviriyi sohbet modeli yapar,
+  // çevirmen (TranslateGemma, ~2,7 GB) hiç açılmaz. Yalnız sohbet modeli Gemma 4 iken (kalıp 'sablon'); Gemma 3'te yok sayılır
+  // (ölçülmedi). Uçtan uca doğrulanmadı (§254: 19/2 ↔ 18/2) → ürün yolu değil, gizli deneme anahtarı (§253–§256).
+  const CEVIRI_SOHBET = adres.get('ceviri') === 'sohbet';
   const API = `${kok}/api`;
   H.AYAR.onarim = `${API}/kutuphane-onar`;   // §191: kütüphane düşerse yardımcı yeniden açar
   const SATIR = String.fromCharCode(10), SAYFA = String.fromCharCode(12);
@@ -1806,9 +1810,28 @@
   function kopruDurumYaz(d) {
     kopruAnahtari = d;
     const m = METIN[dil];
-    $('kopruDurum').textContent = !m ? '' : d === 'hazir' ? m.cevirmenHazir : (d === 'aciliyor' ? m.cevirmenAciliyor : '');
+    $('kopruDurum').textContent = !m ? '' : d === 'hazir' ? m.cevirmenHazir + (CEVIRI_SOHBET && H.AYAR.ceviriModeli === 'sohbet' ? ' · ceviri=sohbet' : '') : (d === 'aciliyor' ? m.cevirmenAciliyor : '');
+  }
+  // §259 (22.11.2026, Ercan: "Gemma 4 çeviri işini başarılı yapıyorsa başka çeviriye gerek yok" · bellek exFAT): çevirmen dosyası
+  // yokken sohbet modeli Gemma 4 ise köprü yine açılır, çeviriyi Gemma 4 yapar — 8 GB bellekte Gemma 4 ile çevirmen birlikte
+  // sığmaz; köprüsüz Heybe İngilizce kitapları hiç okuyamaz (§254: Gemma 4 çevirmenle uçtan uca 18/2, TranslateGemma'yla 19/2).
+  // Çevirmen dosyası varken bugünkü yol (TranslateGemma) aynen. ?ceviri=sohbet deneme anahtarı (§256) da bu dala girer.
+  // Gemma 4 mü: sohbet sunucusunun /props'undaki dosya adı (Gemma 3 değilse modelin şablonu); okunamazsa hayır — Gemma 3
+  // çevirmen olarak hiç ölçülmedi, onda köprü bugünkü gibi yalnız çevirmen dosyasıyla açılır.
+  let cevirmenYok = false;
+  async function sohbetCevirebilir() {
+    try {
+      const p = await (await fetch(`${H.AYAR.sohbet}/props`, { cache: 'no-store' })).json();
+      return Boolean(p && p.model_path) && H.kalipDosyadan(p.model_path) === 'sablon';
+    } catch (e) { return false; }
   }
   async function kopruAc() {
+    if ((CEVIRI_SOHBET || cevirmenYok) && (await sohbetCevirebilir())) {   // §256/§259: çevirmen istenmez, çeviri sohbet modelinde
+      H.AYAR.ceviriModeli = 'sohbet';
+      if ($('kopruAc').checked) H.AYAR.cevirmen = CEVIRMEN;
+      kopruDurumYaz('hazir');
+      return;
+    }
     try { kopruDurumYaz((await api('cevirmen', { ac: true })).durum); } catch (e) { kopruDurumYaz(''); return; }
     if (!kopruBekliyor) { kopruBekliyor = true; cevirmenBekle(Date.now()); }
   }
@@ -1816,7 +1839,10 @@
     if (!modellerHazir || !dil || okumaSecili) return;   // "başka dil" ancak kullanıcının dili seçilince belli olur; okuma kipinde çevirmen (4B) istenmez
     let durum = 'yok';
     try { durum = (await (await fetch(`${API}/cevirmen`)).json()).durum; } catch (e) { /* eski yardımcı: seçim yok */ }
-    if (durum === 'yok') return;   // çevirmen dosyası yok → seçim gösterilmez, köprü yok
+    if (durum === 'yok') {   // çevirmen dosyası yok
+      if (!(await sohbetCevirebilir())) return;   // Gemma 3 (ya da okunamadı) → seçim gösterilmez, köprü yok (bugünkü yol)
+      cevirmenYok = true;   // §259: Gemma 4 çevirir
+    }
     $('kopruSatir').hidden = false;
     let diger = [];
     try { diger = await H.mevcutDiller(dil); } catch (e) { /* kitaplık açılıyor */ }

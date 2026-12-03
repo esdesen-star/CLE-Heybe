@@ -18,7 +18,7 @@ const BOZMALAR = [
 
 function denetim(r, ceviri) {
   return [...new Set([...H.denetle(r.parcalar, r.ozgun.cevap, r.ozgun.dil),
-    ...H.denetle([{ metin: r.ozgun.cevap, dil: r.ozgun.dil }], ceviri, 'tr')])];
+    ...H.ceviriSayi(r.ozgun.cevap, r.ozgun.dil, ceviri, 'tr')])];
 }
 
 let kacan = 0, bos = 0;

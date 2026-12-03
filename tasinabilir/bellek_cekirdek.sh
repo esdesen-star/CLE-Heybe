@@ -8,6 +8,10 @@ H=/Volumes/HEYBE
 SOHBET=${SOHBET_MODELI:-$T/indirilen/sohbet/gemma-4-E4B-it-Q4_0.gguf}   # §245: Gemma 4 E4B (Q4_0 gguf); eski: gemma3-4b.gguf
 ANLAM=$T/indirilen/gomme/embeddinggemma-300M-Q8_0.gguf
 CEVIRMEN=$T/indirilen/ceviri/translategemma-4b-it.Q4_K_M.gguf
+# §259 (22.11, Ercan: "Gemma 4 çeviri işini başarılı yapıyorsa başka çeviriye gerek yok" · bellek exFAT): CEVIRMENSIZ=1 →
+# çevirmen (TranslateGemma) belleğe konmaz; sohbet modeli Gemma 4 ise sayfa köprüyü açar, çeviriyi Gemma 4 yapar. 8 GB bellekte
+# Gemma 4 ile çevirmen birlikte sığmaz (≈ 9,1 GB). Gemma 3'lü bellekte çevirmensiz köprü yoktur (Gemma 3 çevirmen ölçülmedi).
+CEVIRMENSIZ=${CEVIRMENSIZ:-}
 export COPYFILE_DISABLE=1
 [ -d "$H" ] || { echo "HEYBE takılı değil"; exit 2; }
 diskutil info "$H" | grep -q "Device Location:.*External" || { echo "HEYBE dış bellek değil, durdum"; exit 3; }
@@ -42,7 +46,7 @@ sync && echo "  başlatıcılar, sayfa, programlar, beni oku, lisanslar güncel"
 kopya "$T/indirilen/llamafile-0.10.6" "$H/program/llamafile.exe"
 kopya "$ANLAM" "$H/model/embeddinggemma-300M-Q8_0.gguf"
 kopya "$SOHBET" "$H/model/$SOHBET_AD"
-kopya "$CEVIRMEN" "$H/model/translategemma-4b.gguf"
+if [ -n "$CEVIRMENSIZ" ]; then echo "  çevirmen konmadı (CEVIRMENSIZ=1; çeviriyi Gemma 4 yapar)"; else kopya "$CEVIRMEN" "$H/model/translategemma-4b.gguf"; fi
 for z in "$@"; do kopya "$z" "$H/kutuphane/$(basename "$z")"; done
 dot_clean -m "$H" 2>/dev/null; find "$H" -name '._*' -delete 2>/dev/null
 
@@ -55,7 +59,7 @@ dogrula() { # kaynak hedef
 }
 dogrula "$SOHBET" "$H/model/$SOHBET_AD"
 dogrula "$ANLAM" "$H/model/embeddinggemma-300M-Q8_0.gguf"
-dogrula "$CEVIRMEN" "$H/model/translategemma-4b.gguf"
+[ -n "$CEVIRMENSIZ" ] || dogrula "$CEVIRMEN" "$H/model/translategemma-4b.gguf"
 for z in "$@"; do dogrula "$z" "$H/kutuphane/$(basename "$z")"; done
 ( cd "$T/usb_kok" && find . -type f ! -name .metadata_never_index | while read f; do
     [ "$(shasum -a 256 "$f" | cut -c1-64)" = "$(shasum -a 256 "$H/$f" 2>/dev/null | cut -c1-64)" ] || echo "  FARKLI: $f"; done )

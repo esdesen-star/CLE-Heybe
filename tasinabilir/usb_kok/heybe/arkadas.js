@@ -125,6 +125,14 @@
     // aynı makalenin bölümleri (donma ↔ vücut üşümesi) ayrı şık olur, ayırt eden kelimeler bölümün kendi metninden; seçilince cevap
     // yalnız o bölümden yazılır. Laboratuvarda çiftlerin 12/30'u aynı makalede (madde düzeyindeki şık ayıramaz). Ölçülene kadar kapalı.
     bolumSik: false,
+    // 22.11 (§251, Ercan: "Önce çeviri dokunmadan yapalım"): şık listesini Gemma 4 doldursun — şık gerektiğinde ilk 30 paragraftaki
+    // farklı maddeler (başlık + ilk cümle) ve soru sohbet modeline verilir, "hangileri cevap olabilir" (en çok 4, iyiden kötüye).
+    // Neden: "doğru şık yok" 29 vakanın yarısından çoğunda doğru madde ilk 30'da vardı ama dört şıkka girmiyordu ("Bitler", "Yanık").
+    // §120'de (Gemma 3) tek makale seçimi 17 düzeltip 27 bozmuştu; burada seçimi yine insan yapar. Ölçülene kadar kapalı.
+    sikSecimi: { model: false, havuz: 30 },
+    // 22.11 (§253, Ercan: "çeviri de araştıralım"): köprü çevirisini sohbet modeli yapsın ('sohbet') — Gemma 4 E4B Türkçe kelimeleri
+    // TranslateGemma'dan iyi tanıyor gibi; ayrı çevirmen açılmazsa ~2,5 GB bellek kalır. Ölçülene kadar 'translategemma'.
+    ceviriModeli: 'translategemma',
   };
 
   const PARCA_SAYISI = 6;       // modele giden paragraf sayısı
@@ -248,12 +256,16 @@ Napiš jen názvy, každý na samostatný řádek. Nic nevysvětluj.`;
     ro: 'Romanian', ru: 'Russian', sk: 'Slovak', sl: 'Slovenian', sr: 'Serbian', sv: 'Swedish', sw: 'Swahili', ta: 'Tamil',
     te: 'Telugu', th: 'Thai', uk: 'Ukrainian', ur: 'Urdu', vi: 'Vietnamese', zh: 'Chinese', zu: 'Zulu', ku: 'Kurdish',
     az: 'Azerbaijani' };
-  function translateGemmaIstemi(metin, kaynak, hedef) {
+  // çeviri talimatı tek yerde (§253): TranslateGemma'nın kendi kalıbı ve sohbet modelinin şablonu aynı metni taşır
+  function ceviriTalimati(metin, kaynak, hedef) {
     const k = DIL_ADI[kaynak], h = DIL_ADI[hedef];
-    return `<start_of_turn>user\nYou are a professional ${k} (${kaynak}) to ${h} (${hedef}) translator. Your goal is to accurately ` +
+    return `You are a professional ${k} (${kaynak}) to ${h} (${hedef}) translator. Your goal is to accurately ` +
       `convey the meaning and nuances of the original ${k} text while adhering to ${h} grammar, vocabulary, and cultural ` +
       `sensitivities.\nProduce only the ${h} translation, without any additional explanations or commentary. Please ` +
-      `translate the following ${k} text into ${h}:\n\n\n${metin.trim()}<end_of_turn>\n<start_of_turn>model\n`;
+      `translate the following ${k} text into ${h}:\n\n\n${metin.trim()}`;
+  }
+  function translateGemmaIstemi(metin, kaynak, hedef) {
+    return `<start_of_turn>user\n${ceviriTalimati(metin, kaynak, hedef)}<end_of_turn>\n<start_of_turn>model\n`;
   }
 
   // cevap talimatına eklenen kural: kaynak başka dilde olsa da cevap kullanıcının dilinde
@@ -741,6 +753,10 @@ Napiš jen názvy, každý na samostatný řádek. Nic nevysvětluj.`;
 
   async function cevir(metin, kaynak, hedef, uzunluk = 450, adres = AYAR.cevirmen) {
     // dil köprüsü: TranslateGemma sunucusuyla çeviri (AYAR.cevirmen; konuşma çevirisi kendi adresini verir — 10.11)
+    // §253 deney: AYAR.ceviriModeli 'sohbet' → köprü çevirisini sohbet modeli (Gemma 4) kendi şablonuyla, aynı talimatla yapar
+    if (AYAR.ceviriModeli === 'sohbet' && adres === AYAR.cevirmen && AYAR.sohbet) {
+      return sablonla([{ role: 'user', content: ceviriTalimati(metin, kaynak, hedef) }], uzunluk);
+    }
     const yanit = await (await getir(`${adres}/completion`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: translateGemmaIstemi(metin, kaynak, hedef), n_predict: uzunluk, temperature: 0, seed: 1,
@@ -1607,6 +1623,17 @@ MESSAGE: ${q}`;
   // puanıyla; anlam ayrımı sayfası ve aynı ana başlık tek şık; her birinin ilk gerçek paragrafı ve AYIRT EDEN KELİMELERİ
   // (§142 insan sınavı: Ercan bu kelimelerle doğru bölümü 15'te 12 seçti, makine 17'de 5) — modelsiz sayım
   function adayBolumler(puanli, ham, dil) {
+    const { adaylar, metinler } = adayHavuzu(puanli, ham, dil, SECENEK_EN_COK);
+    return adayKelimeli(adaylar, metinler);
+  }
+  // §251: aday havuzu (sınırı verilir) ve ayırt eden kelimeler ayrı — modelin seçtiği şıklar da aynı biçimle kurulur
+  function adayKelimeli(adaylar, metinler) {
+    const secilen = adaylar.slice(0, SECENEK_EN_COK).map((a) => ({ ...a }));
+    const kelimeler = ayirtKelimeler(secilen.map((a) => metinler.get(a.anahtar) || a.ilk || ''), secilen.map((a) => (a.bolum ? `${a.ad} ${a.bolum}` : a.ad)));
+    secilen.forEach((a, i) => { a.kelimeler = kelimeler[i]; delete a.anahtar; });
+    return secilen;
+  }
+  function adayHavuzu(puanli, ham, dil, sinir) {
     const B = !!AYAR.bolumSik;   // §237: bölüm düzeyinde şık (kapalıyken madde düzeyi, eskisi gibi)
     const anahtarOf = (p) => p.kitap + '|' + p.ad + (B ? '|' + (p.bolum || '') : '');
     const ilkParagraf = new Map(), metinler = new Map();
@@ -1629,11 +1656,29 @@ MESSAGE: ${q}`;
       gorulenTaban.add(taban);
       adaylar.push({ ad: p.ad, ...(B ? { bolum: p.bolum || '' } : {}), kitap: p.kitap, yol: p.yol, dil: p.dil || dil, puan: Math.round(puan * 10000) / 10000, ilk: ilkParagraf.get(k) || '',
         anahtar: k });
-      if (adaylar.length === SECENEK_EN_COK) break;
+      if (adaylar.length === sinir) break;
     }
-    const kelimeler = ayirtKelimeler(adaylar.map((a) => metinler.get(a.anahtar) || a.ilk || ''), adaylar.map((a) => (a.bolum ? `${a.ad} ${a.bolum}` : a.ad)));
-    adaylar.forEach((a, i) => { a.kelimeler = kelimeler[i]; delete a.anahtar; });
-    return adaylar;
+    return { adaylar, metinler };
+  }
+  // §251: şık listesini sohbet modeli doldurur (AYAR.sikSecimi.model). Geçerli seçim yoksa null (bugünkü şıklar kalır).
+  const SIK_SECIM_SISTEM = 'You help choose which articles could answer a person\'s question. Reply ONLY with the numbers of up to 4 articles that could answer this exact situation, best first, separated by commas. Reply 0 if none fits.';
+  function sikSecimMesaji(soru, havuz) {
+    const satirlar = havuz.map((a, i) => `${i + 1}. ${a.ad}${a.bolum ? ' — ' + a.bolum : ''} — ${kes(String(a.ilk || '').replace(/\s+/g, ' '), 160)}`);
+    return `QUESTION: ${soru}\n\nARTICLES:\n${satirlar.join('\n')}`;
+  }
+  function sikSecimCoz(metin, n) {
+    const sira = [];
+    for (const m of String(metin || '').match(/\d+/g) || []) { const i = +m; if (i >= 1 && i <= n && !sira.includes(i)) sira.push(i); if (sira.length === SECENEK_EN_COK) break; }
+    return sira;
+  }
+  async function modelAdaylari(soru, puanli, ham, dil) {
+    const { adaylar: havuz, metinler } = adayHavuzu(puanli, ham, dil, (AYAR.sikSecimi && AYAR.sikSecimi.havuz) || 30);
+    if (havuz.length < 2) return null;
+    let cevap = '';
+    try { cevap = await sohbet(SIK_SECIM_SISTEM, sikSecimMesaji(soru, havuz), 24); } catch (e) { return null; }
+    const sira = sikSecimCoz(cevap, havuz.length);
+    if (sira.length < 2) return null;   // tek ya da hiç: şık anlamsız, bugünkü şıklar kalır
+    return adayKelimeli(sira.map((i) => havuz[i - 1]), metinler);
   }
   // ayırt eden kelimeler: her metinde geçip ÖBÜR adaylarda hiç geçmeyen tam kelimeler, sıklığa göre; boş kelimeler,
   // rakamlı ve 4 harften kısa kelimeler atılır, aynı kökten (ilk 5 harf) tek kelime, başlıkta geçen kelime alınmaz
@@ -1745,6 +1790,10 @@ MESSAGE: ${q}`;
       ? puanli[0][1].kitap + '|' + puanli[0][1].ad : null;
     const sec = parcaSec(puanli, konu);
     sec.adaylar = adayMakaleler;
+    if (AYAR.sikSecimi && AYAR.sikSecimi.model && secenekGerekli(adayMakaleler, {})) {   // §251 deney
+      const m = await modelAdaylari(soru, puanli, ham, dil);
+      if (m) { sec.adaylar = m; sec.sikModel = true; }
+    }
     if (forumDusen) sec.forumDusen = forumDusen;   // §211 ölçü
     return sec;
   }
@@ -2052,6 +2101,7 @@ MESSAGE: ${q}`;
       // 06.11 (dil köprüsü): "double the bleach" = "iki katı", "half a teaspoon" = "yarım çay kaşığı", "½"
       on: (m) => m.replace(/-and-a-half\b/g, ' and a half').replace(/\bdouble\b/g, '2 fold').replace(/\btriple\b/g, '3 fold').replace(/\btwice\b/g, '2 times')
         .replace(/\bhalf an?\s+/g, 'half ').replace(/½/g, ' 0.5 ')
+        .replace(/(\d)(?=[ap]m\b)/g, '$1 ')   // 03.12 (§266): "3pm" okunmuyordu, çevirideki "saat 3" uydurma sayılıyordu (TJ043)
         // "a teaspoon", "a full teaspoon" = 1 (Türkçesi "bir çay kaşığı" diye çevrilir)
         .replace(/\b(?:an?|a full|full)\s+(?=(?:teaspoon|tablespoon|tsp|tbsp|spoon|cup|glass|liter|litre|drop|tablet|pill|minute|hour|day|week|month|year)s?\b)/g, '1 '),
       kes: (k) => [k.replace(/s$/, ''), k.replace(/es$/, '')],
@@ -2098,6 +2148,10 @@ MESSAGE: ${q}`;
     return birlesik;
   }
 
+  // 03.12 (§266): özgün cevap çeviriye kaynak olurken atıf köşeleri ("[3]") silinir. Eskiden yalnız çeviriden siliniyordu;
+  // özgündeki "[3]" kaynakta "3" var sayılıyor, çevirinin uydurduğu 1–6 arası sayılar bekçiden geçiyordu (K25 Svahilice).
+  // Kitap paragrafları etkilenmez: okuyucu <sup> ve reference bölgelerini zaten atlar.
+  const atifsiz = (m) => String(m || '').replace(/\[[\d,\s]+\]/g, ' ');
   function denetle(parcalar, cevap, dil = 'tr') {
     const olc = olcuAl(dil);
     cevap = cevap.replace(/\[[\d,\s]+\]/g, '');
@@ -2116,6 +2170,8 @@ MESSAGE: ${q}`;
     }
     return eksik;
   }
+
+  const ceviriSayi = (ozgun, kd, cevap, dil) => denetle([{ metin: atifsiz(ozgun), dil: kd }], cevap, dil);   // çeviri özgün cevaba karşı
 
   function terimDenetle(soru, cevap, dil) {
     // dil köprüsü (06.11): sorunun içerik kelimelerinden (4 harflik kök) hiçbiri çeviride yoksa çeviri konuyu
@@ -2485,9 +2541,17 @@ MESSAGE: ${q}`;
   function gidisDonus(ozgun, kd, geri) {
     if (!geri || !geri.trim()) return [];
     // "1" sayılmaz: geri çeviride "a day", "a drop" birer "1" oluyor (07.11 ölçümü, 75 çiftin 2'si)
-    const sayi = denetle([{ metin: ozgun.replace(AYLAR, ' '), dil: kd }], geri.replace(AYLAR, ' '), kd)
+    const sayi = denetle([{ metin: atifsiz(ozgun).replace(AYLAR, ' '), dil: kd }], geri.replace(AYLAR, ' '), kd)
       .filter((x) => !/^1 /.test(x)).map((x) => `gidiş-dönüş: ${x}`);
-    return [...sayi, ...yonKarsilastir(ozgun, geri, kd)];
+    return [...sayi, ...kayipSayi(ozgun, kd, geri), ...yonKarsilastir(ozgun, geri, kd)];
+  }
+  // 03.12 (§266): bekçi yalnız fazladan sayıyı görüyordu, kaybolanı değil. Özgündeki birimli sayı (rakam ya da yazı: "two
+  // drops", "30 minutes") geri çeviride hiçbir birimle yoksa çeviri onu yitirmiştir. "1" (artikel) ve birimsiz sayı sayılmaz;
+  // (tarih de birimsizdir); madde numarası dışarıda. Çeviriye dokunmaz (§241), ek çeviri istemez. Ekrandaki cümle aynı: "çeviride bir sayı değişmiş".
+  function kayipSayi(ozgun, kd, geri) {
+    const temiz = (m) => atifsiz(m).replace(/^\s*\d+[.)]\s/gm, ' ');
+    const olc = olcuAl(kd), var_ = new Set([...olc(temiz(geri)).values()].map(([s]) => s));
+    return [...olc(temiz(ozgun)).values()].filter(([s, b]) => b !== '?' && s !== '1' && !var_.has(s)).map(([s, b]) => `gidiş-dönüş: ${s} ${b}`);
   }
 
   // ---- Ö13: bağlam denetimi (06.11 gece — LM'in uyarısı, Özet §35, §38) ----
@@ -3140,7 +3204,9 @@ MESSAGE: ${q}`;
     // Etiketli 150 IFRC sorusunda (§135): doğru bölüm 1. sırada 100, 2–4. sırada 13; ilk ikisinin farkı doğru 1.'yken
     // ortanca 0,084, gerideyken 0,014. Eşik 0,03: sorulan 49 · kurtarılabilen 10 · gereksiz 22.
     const adaylar = parcalar.adaylar || [];
-    if (secenekGerekli(adaylar, secenek)) {
+    // §251: şıkları model doldurduysa şık zaten gerekiyordu (bugünkü ilk iki aday yakındı); modelin sırasında puan farkına bakılmaz
+    const sikSor = parcalar.sikModel ? secenekGerekli([{ puan: 0 }, { puan: 0 }], secenek) : secenekGerekli(adaylar, secenek);
+    if (sikSor) {
       return { soru, dil, basliklar, parcalar, secenekler: await secenekEtiketle(adaylar, dil), diller, cevap: '', eksik: [], durdur: false,
         bilgiYok: false, kitapVar, ...(gruplar ? { gruplar } : {}), arama_sn: Math.round(aramaSn * 10) / 10, toplam_sn: Math.round((Date.now() - t0) / 100) / 10 };
     }
@@ -3170,7 +3236,7 @@ MESSAGE: ${q}`;
       const sorular = { [dil]: soru, [kd]: g.soru };
       for (const x of gruplar || []) sorular[x.dil] = x.soru;
       const denetim = { ozgun: [...denetle(parcalar, ozgun, kd), ...baglamDenetle(g.soru, ozgun, kd, parcalar, sorular), ...aktarmaDenetle(ozgun, parcalar, kd), ...dayanakDenetle(ozgun, parcalar, kd)],
-        ceviri: denetle([{ metin: ozgun, dil: kd }], cevap, dil), terim: terimDenetle(soru, cevap, dil),
+        ceviri: ceviriSayi(ozgun, kd, cevap, dil), terim: terimDenetle(soru, cevap, dil),
         yazi: yaziDenetle(cevap, dil), kip: kipDenetle(ozgun, kd, cevap, dil), olumsuzluk: [], gidisDonus: [] };
       if (kd !== dil) {
         // Ö20: çeviri özgünün diline geri çevrilir (bir çeviri daha, ~2–4 sn); olumsuzluk, sayı ve yön orada da bakılır
@@ -3244,7 +3310,7 @@ MESSAGE: ${q}`;
   const Heybe = { AYAR, DIL, sor, havuzCevir, acilNumaraYerel, acilNumaraSonuc, kutuphaneGetir, kutuphaneDurum, kutuphaneIzle, metinAra, enIyiDil, aramaSorgulari, dilHarmanla, uyariAra, uyariNesneleri, anaDalSirala, sirayaDiz, kitapPayli, uyariCumlesi, sinirliHepsi, hukumsuz, kaynakTuru, KAYNAK_TURU, forumGeriAl, yanlisSifrele, yanlisCoz, oku, okumaKaynak, kelimeSirala, kaynakBul, adaylar, kitaplik, makale, paragraflar, denetle, olcuyle, OLCU,
     basliklariAyikla, kaynakMetni, cevir, konuluCevir, soruKonuAyir, soruKonuSizdi, soruKonuKelime, translateGemmaIstemi, olcuAl, dilBilgi, KISA, UC, DIL_ADI, mevcutDiller, bellektekiDiller,
     olumsuzlukKarsilastir, olumsuzlukDenetle, baglamDenetle, ozelAdlar, kisiler, cevapSatirlari, OLUMSUZ_SAY, konuKelimeleri,
-    gidisDonus, yonKarsilastir, yokAyikla, ikinciGoz, IKINCI_GOZ, eylemDenetle, EYLEM, kes, yaziDenetle, BETIK, kipDenetle, KIP, aktarmaDenetle, dayanakDenetle, dayanakKokleri, kaynakBirimleri, AKTARMA_ESIK, dusenKelime, atifBolumleri, konusmaDenetle, soruKisisi, baslikKisisi, kisiUymaz, kisiSirala, kardesMakaleler, parcaSec, yolSorusu, ortamDenetle, konuDenetle, konuUymaz, acilBelirti, ACIL_BELIRTI, acilHakem, acilBak, kalipNe, kalipDosyadan, secenekGerekli, secenekEtiketle, ayirtKelimeler, adayBolumler, secilenUyar, defterKimlik, defterAltGruplar, defterYol, defterAra, notDenetle, defterCevir,
+    gidisDonus, kayipSayi, ceviriSayi, yonKarsilastir, yokAyikla, ikinciGoz, IKINCI_GOZ, eylemDenetle, EYLEM, kes, yaziDenetle, BETIK, kipDenetle, KIP, aktarmaDenetle, dayanakDenetle, dayanakKokleri, kaynakBirimleri, AKTARMA_ESIK, dusenKelime, atifBolumleri, konusmaDenetle, soruKisisi, baslikKisisi, kisiUymaz, kisiSirala, kardesMakaleler, parcaSec, yolSorusu, ortamDenetle, konuDenetle, konuUymaz, acilBelirti, ACIL_BELIRTI, acilHakem, acilBak, kalipNe, kalipDosyadan, ceviriTalimati, translateGemmaIstemi, olumsuzlukKarsilastir, OLUMSUZ_SAY, cevapSatirlari, secenekGerekli, secenekEtiketle, ayirtKelimeler, adayBolumler, adayHavuzu, sikSecimCoz, sikSecimMesaji, modelAdaylari, secilenUyar, defterKimlik, defterAltGruplar, defterYol, defterAra, notDenetle, defterCevir,
     kriptoVar, kurtarmaTemiz, kurtarmaKoduUret, parolaTemiz, defterZarfi, defterKilitKur, defterKilitAc, defterKilitle, defterParolaYenile, defterCoz, KILIT_TEKRAR, PAROLA_EN_KISA };
   if (typeof module !== 'undefined' && module.exports) module.exports = Heybe;
   kok.Heybe = Heybe;

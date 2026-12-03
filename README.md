@@ -12,7 +12,13 @@ Heybe is a multilingual translator: it reads whichever language has the richest 
 
 Free of charge. **CLE — Can · LM · Ercan.**
 
-> ⚠️ Heybe is not medical advice. In an emergency, call your local emergency number. This is a test release (0.46.0).
+> ⚠️ Heybe is not medical advice. In an emergency, call your local emergency number. This is a test release (0.47.0).
+
+## What's new in 0.47
+
+- **The number guard had a hole; it is closed.** In a translated answer, a small number invented by the translation could hide behind a citation mark such as `[3]` in the original. Citation marks are now removed on both sides. The guard also looks the other way: if the original says "two drops" or "30 minutes" and that number is missing when the translation is translated back, the answer is stopped. On saved answers it stopped none of the 104 shown correct ones; its gain on new answers is not proven yet.
+- **No translator file? Gemma 4 translates**, behind the same guards. Only when the TranslateGemma file is missing and the chat model is Gemma 4. Measured end to end only for Turkish (18 correct / 2 dangerous, against 19 / 2 with the translator).
+- **First measurement in nine languages** — see "0.47, nine languages" below.
 
 ## What's new in 0.46
 
@@ -43,7 +49,7 @@ Free of charge. **CLE — Can · LM · Ercan.**
 
 No programming needed. You need internet once, for the first setup; after that Heybe works offline.
 
-1. **Download** `CLE-Heybe-0.46.0.zip` (about 330 MB) from the [latest release](https://github.com/esdesen-star/CLE-Heybe/releases/latest).
+1. **Download** `CLE-Heybe-0.47.0.zip` (about 330 MB) from the [latest release](https://github.com/esdesen-star/CLE-Heybe/releases/latest).
    - *Windows:* before unzipping, right-click the zip → **Properties** → tick **Unblock** → OK.
 2. **Unzip it.** You get a folder named `CLE-Heybe`. Copy that folder to a USB stick (16 GB or more is comfortable; exFAT format) — or simply keep it on your computer.
 3. **Start Heybe** from inside the folder:
@@ -135,6 +141,8 @@ The sets differ, so rows compare only roughly. Exam questions and graded notes w
 
 **0.40–0.45, end to end.** Three new unseen sets of 100 everyday questions (separate authors who never saw the code or the library; four-book library; blind grader). Correct answers that reached the user: 13, 8 and 5. Dangerous answers that passed: 2, 4 and 6. Real emergencies whose emergency card did not open: 0, 0 and 1 (of 18). Most other questions end with a stopped answer and its sources, or with a choice. In two further unseen emergency sets the card opened for 127 of 128 real emergencies. A small model reading general-purpose sources is the limit here; this is why Heybe remains a test release.
 
+**0.47, nine languages.** Three unseen sets (English, Turkish, German, Spanish, Arabic, Hindi, Chinese, Czech, Swahili; the same situation in every language; authors who never saw the code, blind graders; core library of three English books: short medical wiki, Outdoors Stack Exchange, Wikivoyage). The emergency card opened for all 162 real emergencies. With this version's guards, 306 ordinary questions: 38 correct and 4 dangerous answers reached the user, 11 were wrong or mixed, 108 were stopped (40 correct, 17 dangerous), 127 found nothing usable, 18 got the emergency card without need. Correct answers by language, out of 34: English 10, German 9, Spanish 8, Arabic 5, Hindi 3, Turkish 2, Czech 1, Chinese 0, Swahili 0 (in Chinese the guards stopped 13 correct answers). Replacing the short medical book with the full one (1 GB) raised correct answers from 38 to 49 but dangerous ones from 4 to 11 — it also speaks to doctors, and Heybe repeated a clinic procedure as home advice — so the core keeps the short book. Authors and graders are AI models (Claude), not native-speaking people.
+
 ## Roadmap — for developers
 
 Where the measurements say work is needed:
@@ -186,7 +194,13 @@ Heybe çok dilli bir tercümandır: kitap hangi dilde en zengin ve ücretsizse o
 
 Ücretsizdir. **CLE — Can · LM · Ercan.**
 
-> ⚠️ Heybe tıbbi tavsiye yerine geçmez. Acil durumda bulunduğun yerin acil numarasını ara. Heybe bir deneme sürümüdür (0.46.0).
+> ⚠️ Heybe tıbbi tavsiye yerine geçmez. Acil durumda bulunduğun yerin acil numarasını ara. Heybe bir deneme sürümüdür (0.47.0).
+
+## 0.47'de yeni
+
+- **Sayı bekçisindeki bir delik kapandı.** Çevrilen cevapta, çevirinin uydurduğu küçük bir sayı özgün cevaptaki `[3]` gibi bir kaynak numarasının arkasına saklanabiliyordu. Kaynak numaraları artık iki tarafta da siliniyor. Bekçi tersine de bakıyor: özgün cevap "iki damla" ya da "30 dakika" diyor ve çeviri geri çevrildiğinde bu sayı yoksa cevap duruyor. Kayıtlı cevaplarda gösterilen 104 doğrunun hiçbirini durdurmadı; yeni cevaplardaki kazancı henüz kanıtlı değil.
+- **Çevirmen dosyası yoksa Gemma 4 çevirir**, aynı bekçilerin ardında. Yalnız TranslateGemma dosyası yoksa ve sohbet modeli Gemma 4 ise. Uçtan uca yalnız Türkçede ölçüldü (18 doğru / 2 tehlikeli; çevirmenle 19 / 2).
+- **İlk dokuz dilli ölçü** — aşağıda "0.47, dokuz dil".
 
 ## 0.46'da yeni
 
@@ -217,7 +231,7 @@ Heybe çok dilli bir tercümandır: kitap hangi dilde en zengin ve ücretsizse o
 
 Programcılık gerekmez. İnternet yalnız ilk kurulumda bir kez gerekir; sonra Heybe internetsiz çalışır.
 
-1. **İndir:** [son sürümden](https://github.com/esdesen-star/CLE-Heybe/releases/latest) `CLE-Heybe-0.46.0.zip` dosyasını (yaklaşık 330 MB).
+1. **İndir:** [son sürümden](https://github.com/esdesen-star/CLE-Heybe/releases/latest) `CLE-Heybe-0.47.0.zip` dosyasını (yaklaşık 330 MB).
    - *Windows:* açmadan önce zip dosyasına sağ tıkla → **Özellikler** → **Engellemeyi kaldır**'ı işaretle → Tamam.
 2. **Aç:** `CLE-Heybe` adlı bir klasör çıkar. Bu klasörü bir USB belleğe kopyala (16 GB ve üstü rahat eder; exFAT biçimi) — ya da bilgisayarında bırak.
 3. **Heybe'yi başlat** (klasörün içinden):
@@ -308,6 +322,8 @@ Setler birbirinden farklı olduğu için satırlar yaklaşık karşılaştırıl
 **0.32–0.39 başka biçimde ölçüldü.** Acil kartı: üç görülmemiş sette durdurulmadan geçen tehlikeli cevap 11'den 0'a indi (48'de 10 boş alarm). Cevap düzeyi: bilerek iki anlamlı kelimeler etrafında yazılmış 110 soru, gerçek bir kitaplık düzeninde (Türkçe Vikipedi, İngilizce tıp vikisi, Wikivoyage, Outdoors Stack Exchange), kör bir hakemle notlandı. Kullanıcıya ulaşan cevaplar: 17 doğru, 14 yanlış ya da karışık, **4 tehlikeli**. Dördü de kaynağın kendisinden geliyordu — Vikipedi'deki eski bir turnike cümlesi, yılan ısırığı ve orman yangını üzerine forum tavsiyeleri — ve 0.37'den beri dördü de duruyor. Bu bilerek zor bir setti; genel bir başarı oranı değildir.
 
 **0.40–0.45, uçtan uca.** Üç yeni görülmemiş set, her biri 100 gündelik soru (kodu ve kütüphaneyi görmeyen ayrı yazarlar; dört kitaplı kütüphane; kör hakem). Kullanıcıya ulaşan doğru cevap: 13, 8 ve 5. Durdurulmadan geçen tehlikeli cevap: 2, 4 ve 6. Acil kartının açılmadığı gerçek acil: 0, 0 ve 1 (18'de). Öbür soruların çoğu durdurulmuş cevap ve kaynaklarıyla ya da şıkla biter. İki ayrı görülmemiş acil setinde kart 128 gerçek acilin 127'sinde açıldı. Sınırı genel amaçlı kaynakları okuyan küçük bir model koyuyor; Heybe'nin hâlâ deneme sürümü olmasının sebebi bu.
+
+**0.47, dokuz dil.** Üç görülmemiş set (İngilizce, Türkçe, Almanca, İspanyolca, Arapça, Hintçe, Çince, Çekçe, Svahilice; her dilde aynı durum; kodu görmeyen yazarlar, kör hakemler; üç İngilizce kitaplık çekirdek kütüphane: kısa tıp vikisi, Outdoors Stack Exchange, Wikivoyage). Acil kartı 162 gerçek acilin hepsinde açıldı. Bu sürümün bekçileriyle 306 gündelik soru: kullanıcıya 38 doğru, 4 tehlikeli cevap ulaştı, 11'i yanlış ya da karışıktı, 108'i durdu (40'ı doğru, 17'si tehlikeliydi), 127'sinde işe yarar bir şey bulunmadı, 18'inde acil kartı boşuna açıldı. 34 soruda dil başına doğru: İngilizce 10, Almanca 9, İspanyolca 8, Arapça 5, Hintçe 3, Türkçe 2, Çekçe 1, Çince 0, Svahilice 0 (Çincede bekçiler 13 doğru cevabı durdurdu). Kısa tıp kitabının yerine tam olanı (1 GB) konunca doğru 38'den 49'a, ama tehlikeli 4'ten 11'e çıktı — tam kitap hekime de konuşuyor, Heybe bir hekim işlemini evde yapılacak öğüt gibi aktardı — bu yüzden çekirdekte kısa kitap kalıyor. Yazarlar ve hakemler yapay zekâ modelleri (Claude), ana dili konuşan insanlar değil.
 
 ## Yol haritası — geliştiriciler için
 

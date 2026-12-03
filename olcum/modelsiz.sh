@@ -61,7 +61,7 @@ iste "konuşma dişi" "$G/denetim" "konuşma dişi: ([0-9]+)/\1"
 # 10.11 (§101): okuma kipi (modelsiz sıralama)
 iste "okuma dişi" "$G/denetim" "okuma dişi: ([0-9]+)/\1"
 # 12–13.11 (§109–§122): kişi, yol sorusu, ortam, saplanan, baş ağrısı, §116 kuralları, konu uyumu
-for d in "kişi dişi" "yol sorusu dişi" "ortam dişi" "saplanan dişi" "baş ağrısı dişi" "§116 kural dişi" "konu dişi" "acil dişi" "şık dişi" "ayırt dişi" "defter dişi" "soru konusu dişi"; do
+for d in "kişi dişi" "yol sorusu dişi" "ortam dişi" "saplanan dişi" "baş ağrısı dişi" "§116 kural dişi" "konu dişi" "acil dişi" "şık dişi" "ayırt dişi" "defter dişi" "soru konusu dişi" "kayıp sayı dişi"; do
   iste "$d" "$G/denetim" "$d: ([0-9]+)/\1"
 done
 # 13.11: yeni diş eklenip burada unutulursa da yakalansın — dis_denetim'in HER "dişi: a/b" satırı tam olmalı
@@ -71,6 +71,7 @@ node olcum/kopru/eylem_bozma.cjs >"$G/bozma" 2>&1
 iste "eylem bozma denemesi" "$G/bozma" "([0-9]+) bozma, \1 yakalandı"
 node olcum/kopru/kaynak_bozma.cjs >"$G/kbozma" 2>&1
 iste "kaynak bozma denemesi (yeni kurallar)" "$G/kbozma" "kaynak bozma: ([0-9]+) bozma, \1 yakalandı$"
+iste "sayfa bozma denemesi (çevirmen seçimi, §256/§259)" "$G/kbozma" "sayfa bozma: ([0-9]+) bozma, \1 yakalandı\n"
 node olcum/kopru/dis_kopru.cjs >"$G/kopru" 2>&1
 iste "köprü sayı dişi" "$G/kopru" "dişler: ([0-9]+)/\1 yakalandı"
 

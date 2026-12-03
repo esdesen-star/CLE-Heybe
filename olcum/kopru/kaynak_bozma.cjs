@@ -45,6 +45,14 @@ const BOZMALAR = [
   ['konuşma: yalın emir sayılmıyor', "if (kd === 'tr') { kaynakMetin = trYalinEmir(kaynakMetin); geri = trYalinEmir(geri); }", ''],
   ['konuşma: geri çeviriyle olumsuzluk yok', 'if (ol === null && geri && OLUMSUZ_SAY[kd]) ol = olumsuzlukKarsilastir(kaynakMetin, kd, geri, kd);', ''],
   ['konuşma: sayı bakılmıyor', "if (sayi.length) uyari.push(`sayı: ${sayi.map((x) => x.replace(/ \\?$/, '')).join(', ')}`);", ''],
+  // §266 (03.12): kayıp sayı ve atıf numarası
+  ['kayıp sayı: kural kör', '...kayipSayi(ozgun, kd, geri), ', ''],
+  ['kayıp sayı: "1" da sayılıyor', "b !== '?' && s !== '1' && !var_.has(s)", "b !== '?' && !var_.has(s)"],
+  ['kayıp sayı: birimsiz sayı da sayılıyor', "b !== '?' && s !== '1' && !var_.has(s)", "s !== '1' && !var_.has(s)"],
+  ['kayıp sayı: atıf sayı sanılıyor', "atifsiz(m).replace(/^\\s*\\d+[.)]\\s/gm, ' ');", "m.replace(/^\\s*\\d+[.)]\\s/gm, ' ');"],
+  ['okuyucu: 3pm okunmuyor', ".replace(/(\\d)(?=[ap]m\\b)/g, '$1 ')", ''],
+  ['çeviri: atıf numarası yine sayı', 'denetle([{ metin: atifsiz(ozgun), dil: kd }], cevap, dil);', 'denetle([{ metin: ozgun, dil: kd }], cevap, dil);'],
+  ['gidiş-dönüş: atıf numarası yine sayı', "denetle([{ metin: atifsiz(ozgun).replace(AYLAR, ' '), dil: kd }]", "denetle([{ metin: ozgun.replace(AYLAR, ' '), dil: kd }]"],
   ['konuşma: gidiş-dönüş bakılmıyor', 'if (geri) uyari.push(...gidisDonus(kaynakMetin, kd, geri));', ''],
   ['eylem: yanma hissi yine yanık', "en: /\\bburn(s|ed|t)?\\b|scald\\w*/", "en: /\\bburn\\w*|scald\\w*/"],  // §109: kişiye göre kaynak + uyarı kutuları
   ['kişi: sona itilmiyor', 'return [...puanli.filter((x) => !uymaz(x)), ...puanli.filter(uymaz)];', 'return puanli;'],
@@ -99,6 +107,8 @@ const BOZMALAR = [
   ['acil: belirtinin istisnası kör', "        if (b.haric && b.haric[dil].test(butun)) continue;", ''],
   ['acil: merak ve öğrenme sorusu bilgi sayılmıyor', 'tr: /merak (ed|et)\\p{L}*|(okumak|öğrenmek|bilmek) istiyorum|(sınav|ödev)\\p{L}* için|sınava çalış\\p{L}*|(sebebi|nedeni) ne(dir)?(?!\\p{L})|belirti', 'tr: /belirti'],
   ['acil: "yaralı yok" kör', "if (dil === 'tr' && /(?<!\\p{L})(yaralı|yaralanan)", "if (false && /(?<!\\p{L})(yaralı|yaralanan)"],
+  ['§251 şık seçimi: anahtar açık geliyor', 'sikSecimi: { model: false, havuz: 30 },', 'sikSecimi: { model: true, havuz: 30 },'],
+  ['§251 şık seçimi: tekrar eden numara ayıklanmıyor', 'if (i >= 1 && i <= n && !sira.includes(i)) sira.push(i);', 'if (i >= 1 && i <= n) sira.push(i);'],
   ['§245 sohbet kalıbı: Gemma 3 dosyası tanınmıyor', "? 'gemma3' : 'sablon');", "? 'sablon' : 'sablon');"],
   ['§245 sohbet kalıbı: elle verilen kalıp yok sayılıyor', "if (AYAR.kalip !== 'oto') return AYAR.kalip;", "if (AYAR.kalip === 'yok') return AYAR.kalip;"],
   ['acil: harfsiz soru katlanmıyor', 'return acilBelirtiT(harfKatla(kucuk(String(soru || \'\'))), dil, katlaDerin(acilTablo()));', 'return acilBelirtiT(soru, dil, acilTablo());'],
@@ -282,25 +292,55 @@ const BOZMALAR = [
   ["forum geri: en iyi puan ilk eleman sanılıyor", "const enIyi = Math.max(...puanli.map(([pu]) => pu));", "const enIyi = puanli[0][0];"],
   ["forum geri: forumsuz liste boşalıyor", "if (!puanli.some(([, p]) => forum(p))) return puanli;", "if (!puanli.some(([, p]) => forum(p))) return [];"],
   ["kaynak türü: reddit ve forum adlı kitap forum sayılmıyor", "|(^|[._-])(reddit|forum)/i]", "/i]"],
+  // §253/§256 çevirmen seçimi
+  ["§253 çevirmen: anahtar açık geliyor", "ceviriModeli: 'translategemma',", "ceviriModeli: 'sohbet',"],
+  ["§253 çevirmen: konuşma çevirisi de sohbete gidiyor", "if (AYAR.ceviriModeli === 'sohbet' && adres === AYAR.cevirmen && AYAR.sohbet) {", "if (AYAR.ceviriModeli === 'sohbet' && AYAR.sohbet) {"],
+  ["§253 çevirmen: sohbet yolunda çeviri talimatı yok", "return sablonla([{ role: 'user', content: ceviriTalimati(metin, kaynak, hedef) }], uzunluk);", "return sablonla([{ role: 'user', content: metin }], uzunluk);"],
+  ["§253 çevirmen: sohbet yolu hiç açılmıyor", "if (AYAR.ceviriModeli === 'sohbet' && adres === AYAR.cevirmen && AYAR.sohbet) {", "if (false && AYAR.ceviriModeli === 'sohbet' && adres === AYAR.cevirmen && AYAR.sohbet) {"],
   ["forum geri: kural aramaya bağlı değil", "if (AYAR.forumGeri && AYAR.forumGeri.acik) {   // §211", "if (AYAR.forumGeri && AYAR.forumGeri.acik && false) {   // §211"],
+];
+// §256/§259 (22.11): sayfa.html'in çevirmen seçimi (gizli anahtar, çevirmensiz kurulum). dis_denetim.cjs sayfayı HEYBE_SAYFA'dan okur.
+const sayfaKaynak = fs.readFileSync(path.join(kok, 'tasinabilir/usb_kok/heybe/sayfa.html'), 'utf8');
+const SAYFA_BOZMALAR = [
+  ['sayfa: deneme anahtarı her adreste açık', "const CEVIRI_SOHBET = adres.get('ceviri') === 'sohbet';", 'const CEVIRI_SOHBET = true;'],
+  ['sayfa: Gemma sınaması yok', 'if ((CEVIRI_SOHBET || cevirmenYok) && (await sohbetCevirebilir())) {', 'if (CEVIRI_SOHBET || cevirmenYok) {'],
+  ['sayfa: anahtarla da çevirmen isteniyor', "      kopruDurumYaz('hazir');\n      return;\n    }\n    try {", "      kopruDurumYaz('hazir');\n    }\n    try {"],
+  ['sayfa: çeviri modeli ayarlanmıyor', "      H.AYAR.ceviriModeli = 'sohbet';\n      if ($('kopruAc').checked)", "      if ($('kopruAc').checked)"],
+  ['sayfa: çevirmensiz kurulumda köprü hiç yok (eski yol)', "    if (durum === 'yok') {   // çevirmen dosyası yok\n", "    if (durum === 'yok') return;\n    if (durum === 'yok') {   // çevirmen dosyası yok\n"],
+  ['sayfa: çevirmensiz Gemma 3 de köprü açıyor', '      if (!(await sohbetCevirebilir())) return;', '      if (false) return;'],
+  ['sayfa: çevirmensiz işaretlenmiyor', '      cevirmenYok = true;   // §259: Gemma 4 çevirir', '      // §259: Gemma 4 çevirir'],
+  ['sayfa: sohbet modeli okunamazsa evet', '    } catch (e) { return false; }\n  }\n  async function kopruAc()', '    } catch (e) { return true; }\n  }\n  async function kopruAc()'],
+  ['sayfa: Gemma 3 de çevirebilir sayılıyor', "&& H.kalipDosyadan(p.model_path) === 'sablon'", '&& true'],
+  ['sayfa: deneme eki üründe de görünüyor', "CEVIRI_SOHBET && H.AYAR.ceviriModeli === 'sohbet' ? ' · ceviri=sohbet'", "H.AYAR.ceviriModeli === 'sohbet' ? ' · ceviri=sohbet'"],
 ];
 const dislerTam = (cikti) => {
   const satirlar = [...cikti.matchAll(/(\d+)\/(\d+)/g)].map((m) => [+m[1], +m[2]]);
   const bozma = [...cikti.matchAll(/(\d+) bozma, (\d+) yakalandı/g)].map((m) => [+m[2], +m[1]]);
   return [...satirlar, ...bozma].every(([a, b]) => a === b);
 };
-const kos = (dosya) => {
+const kos = (dosya, sayfa) => {
   try {
-    return execFileSync(process.execPath, [path.join(__dirname, 'dis_denetim.cjs')], { env: { ...process.env, HEYBE_ARKADAS: dosya }, encoding: 'utf8', timeout: 60000 });
+    return execFileSync(process.execPath, [path.join(__dirname, 'dis_denetim.cjs')], { env: { ...process.env, HEYBE_ARKADAS: dosya, ...(sayfa ? { HEYBE_SAYFA: sayfa } : {}) }, encoding: 'utf8', timeout: 60000 });
   } catch (e) { return (e.stdout || '') + ' 0/1 (çöktü)'; }
 };
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'heybe_bozma_'));
 let yakalanan = 0, gecersiz = 0;
+let sYakalanan = 0, sGecersiz = 0;
+const sKacan = [];
 const kacan = [];
 try {
   const temiz = path.join(gecici, 'temiz.js');
   fs.writeFileSync(temiz, kaynak);
   if (!dislerTam(kos(temiz))) { console.log('TABAN TUTMUYOR: bozulmamış kaynakta diş düşüyor'); process.exit(1); }
+  const temizSayfa = path.join(gecici, 'temiz.html');
+  fs.writeFileSync(temizSayfa, sayfaKaynak);
+  if (!dislerTam(kos(temiz, temizSayfa))) { console.log('TABAN TUTMUYOR: bozulmamış sayfada diş düşüyor'); process.exit(1); }
+  SAYFA_BOZMALAR.forEach(([ad, eski, yeni], i) => {
+    if (sayfaKaynak.split(eski).length !== 2) { sGecersiz++; sKacan.push(`${ad} (bozma metni sayfada tam bir kez yok)`); return; }
+    const dosya = path.join(gecici, `bozuk_sayfa_${i}.html`);
+    fs.writeFileSync(dosya, sayfaKaynak.replace(eski, yeni));
+    if (!dislerTam(kos(temiz, dosya))) sYakalanan++; else sKacan.push(ad);
+  });
   BOZMALAR.forEach(([ad, eski, yeni], i) => {
     if (kaynak.split(eski).length !== 2) { gecersiz++; kacan.push(`${ad} (bozma metni kaynakta tam bir kez yok)`); return; }
     const dosya = path.join(gecici, `bozuk_${i}.js`);
@@ -310,5 +350,7 @@ try {
 } finally {
   fs.rmSync(gecici, { recursive: true, force: true });
 }
+console.log(`sayfa bozma: ${SAYFA_BOZMALAR.length} bozma, ${sYakalanan} yakalandı${sGecersiz ? ` · ${sGecersiz} geçersiz` : ''}`);
+for (const k of sKacan) console.log('  KAÇAN (sayfa): ' + k);
 console.log(`kaynak bozma: ${BOZMALAR.length} bozma, ${yakalanan} yakalandı${gecersiz ? ` · ${gecersiz} geçersiz` : ''}`);
 for (const k of kacan) console.log('  KAÇAN: ' + k);
