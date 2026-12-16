@@ -17,7 +17,7 @@ for d in macos-arm64 macos-x86_64 windows-x86_64 linux-amd64 linux-arm64; do
 done
 [ -f "$T/indirilen/llamafile-0.10.6" ] || { echo "llamafile yok: indirilen/llamafile-0.10.6"; exit 2; }
 G=$(mktemp -d "${TMPDIR:-/tmp}/heybe_paket.XXXX")
-P="$G/CLE-Heybe"
+P="$G/Heybe"   # §271: paket de tek klasör "Heybe" (diskte <disk>/Heybe ile aynı)
 mkdir -p "$P/program" "$P/model" "$P/kutuphane" "$P/heybe"
 # kişisel ya da deneme dosyaları pakete girmez: benim/ (kullanıcının kayıtları), kutuphane/ (kitaplar), model/, harita/ (09.11: bölge haritası kullanıcının),
 # durum/, PRO_TESTERA.txt (tek bir denemeciye yazılmış not), Mac'in ._ dosyaları
@@ -36,12 +36,12 @@ if find "$P" \( -name '*.gguf' -o -name '*.zim' -o -name '*.pmtiles' -o -name '*
 fi
 # aranan ad ve ev klasörü bu bilgisayarınkidir; betiğe yazılmaz (08.11: yazılınca kendisi iz olmuştu)
 KISI=$(basename "$HOME"); EVLER="$(dirname "$HOME")/"
-if grep -rIl -e "$EVLER" -e "$KISI" -e '/Volumes/HEYBE' "$P" 2>/dev/null | grep -v 'LISANSLAR/' | grep -q .; then
-  echo "DURDUM: pakette kişisel yol izi:"; grep -rIl -e "$EVLER" -e "$KISI" -e '/Volumes/HEYBE' "$P" | head; exit 3
+if grep -rIl -e "$EVLER" -e "$KISI" -e '/Volumes/HEYBE' -e '/Volumes/CLE' "$P" 2>/dev/null | grep -v 'LISANSLAR/' | grep -q .; then
+  echo "DURDUM: pakette kişisel yol izi:"; grep -rIl -e "$EVLER" -e "$KISI" -e '/Volumes/HEYBE' -e '/Volumes/CLE' "$P" | head; exit 3
 fi
 Z="$CIKTI/CLE-Heybe-$SURUM.zip"
 rm -f "$Z"
-( cd "$G" && zip -r -X -q "$Z" CLE-Heybe )
+( cd "$G" && zip -r -X -q "$Z" Heybe )
 rm -rf "$G"
 printf '%s\n' "$(cd "$CIKTI" && shasum -a 256 "$(basename "$Z")")" >"$Z.sha256"
 echo "paket: $Z ($(du -h "$Z" | cut -f1)) · $(unzip -l "$Z" | tail -1 | awk '{print $2}') dosya"

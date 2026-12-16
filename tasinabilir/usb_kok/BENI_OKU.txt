@@ -16,12 +16,14 @@ ansiklopedi maddeleri, eski kitaplar ve herkesin yazabildiği forumlar
 eskimiş ya da yanlış bilgi taşıyabilir.
 
 AÇMAK
+- Heybe tek klasördür: "Heybe". Klasörü olduğu gibi başka bir belleğe,
+  diske ya da bilgisayara kopyalayabilirsin; diskin adı önemli değil.
 - Mac: "Heybe_Mac.command" dosyasına çift tıkla.
   İlk kez açarken Mac engellerse: Sistem Ayarları → Gizlilik ve Güvenlik →
   "Yine de Aç" (eski macOS: dosyaya sağ tıkla → Aç).
 - Windows (10 ya da 11, 64 bit): "Heybe_Windows.bat" dosyasına çift tıkla.
   Windows uyarı verirse: "Ek bilgi" → "Yine de çalıştır".
-- Linux (x86_64 ya da Raspberry Pi gibi ARM, 64 bit): belleğin klasöründe bir terminal aç ve yaz: sh Heybe_Linux.sh
+- Linux (x86_64 ya da Raspberry Pi gibi ARM, 64 bit): Heybe klasöründe bir terminal aç ve yaz: sh Heybe_Linux.sh
   (Linux için henüz denenmedi — denersen sonucu bize yaz.)
 - Tarayıcıda Heybe açılır. Önce dilini seç: 49 dil eşit sırayla dizilir.
   Yanında ✓ olan dilde bellekte kitap ya da dosya var. Ekran yazıları

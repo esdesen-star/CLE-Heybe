@@ -1,15 +1,16 @@
 #!/bin/sh
-# HEYBE belleğinden Mac'te soğuk açılış: başlatıcıyı çalıştırır, süreleri ve ilk cevabı ölçer.
+# Heybe diskinden (§271: <disk>/Heybe, disk adı aranmaz) Mac'te soğuk açılış: başlatıcıyı çalıştırır, süreleri ve ilk cevabı ölçer.
 # 06.11: her şey yardımcının adresinden (8888) geçer: /kiwix, /sohbet, /gomme. Deneme için: H=klasör sh bellek_sinav_mac.sh
-H=${H:-/Volumes/HEYBE}
+T=$(cd "$(dirname "$0")" && pwd)
+DISKTEN=; if [ -z "$H" ]; then . "$T/disk_bul.sh"; heybe_disk_bul || exit $?; DISKTEN=1; fi   # H verilmezse disk (D) bulunur
 LOG=${TMPDIR:-/tmp}/heybe_baslatici.log
 # ILIK=1: belleği çıkarıp takma (ekran kilitliyken macOS izin vermiyor — 06.11); ölçüm ılık olur
 # ELLE=1: bellek az önce elle çıkarılıp takıldı (07.11, Ercan'ın eli) → betik çıkarmaz, ölçüm soğuktur
-if [ "$H" = /Volumes/HEYBE ] && [ -n "$ELLE" ]; then
+if [ -n "$DISKTEN" ] && [ -n "$ELLE" ]; then
   echo "soğuk başlangıç (bellek elle çıkarılıp takıldı): $(date '+%H:%M:%S')"
-elif [ "$H" = /Volumes/HEYBE ] && [ -z "$ILIK" ]; then
-  DEV=$(diskutil info "$H" | awk -F: '/Device Node/{gsub(/ /,"",$2);print $2}')
-  diskutil unmount "$H" >/dev/null || { echo "bellek çıkarılamadı, soğuk ölçüm olmaz"; exit 3; }
+elif [ -n "$DISKTEN" ] && [ -z "$ILIK" ]; then
+  DEV=$(diskutil info "$D" | awk -F: '/Device Node/{gsub(/ /,"",$2);print $2}')
+  diskutil unmount "$D" >/dev/null || { echo "bellek çıkarılamadı, soğuk ölçüm olmaz"; exit 3; }
   sleep 2 && diskutil mount "$DEV" >/dev/null && sleep 2
   [ -d "$H" ] || { echo "bellek bağlanamadı"; exit 2; }
   echo "soğuk başlangıç (önbellek boşaltıldı): $(date '+%H:%M:%S')"
@@ -44,8 +45,8 @@ const sorular = [['tr', 'Suyu kaynatarak arıtmak için ne kadar süre kaynatmak
 (async () => { for (const [dil, soru] of sorular) {
   try {
     const r = await H.sor(soru, () => {}, dil, { yedekDiller: 'hepsi', cevap: 'cevirerek' });
-    const diller = [...new Set(r.parcalar.map((p) => p.dil || dil))].join('+');
-    console.log('  [' + dil + '] ' + soru + ' → ' + r.toplam_sn + ' sn, kaynak dili ' + diller + (r.durdur ? ' DURDUR ' + r.eksik : '') + (r.bilgiYok ? ' BİLGİ YOK' : ''));
+    const diller = [...new Set((r.parcalar || []).map((p) => p.dil || dil))].join('+');
+    console.log('  [' + dil + '] ' + soru + ' → ' + r.toplam_sn + ' sn, kaynak dili ' + diller + (r.durdur ? ' DURDUR ' + r.eksik : '') + (r.bilgiYok ? ' BİLGİ YOK' : '') + (r.acil ? ' ACİL KARTI' : '') + (r.secenekler ? ' ŞIK: ' + r.secenekler.map((s) => s.ad).join(' | ') : ''));   // 16.12: şık ve acil yolu boş cevap gibi görünüyordu
     console.log('     ' + r.cevap.replace(/\\s+/g, ' ').slice(0, 220));
   } catch (e) { console.log('  HATA: ' + e.message); }
 } })();

@@ -17,11 +17,13 @@ pomoci; články z encyklopedií, staré knihy a fóra, kam může psát kdokoli
 mohou obsahovat zastaralé nebo chybné informace.
 
 SPUŠTĚNÍ
+- Heybe je jedna složka: „Heybe“. Celou složku můžete zkopírovat na jiný
+  flash disk, disk nebo do počítače; na názvu disku nezáleží.
 - Mac: dvakrát klikněte na "Heybe_Mac.command".
   Když ho Mac poprvé zablokuje: Nastavení systému → Soukromí a zabezpečení →
   „Přesto otevřít“ (starší macOS: pravé tlačítko na souboru → Otevřít).
 - Windows (10 nebo 11, 64 bit): dvakrát klikněte na "Heybe_Windows.bat".
-- Linux (x86_64 nebo 64bitový ARM jako Raspberry Pi): otevřete terminál ve složce disku a napište: sh Heybe_Linux.sh
+- Linux (x86_64 nebo 64bitový ARM jako Raspberry Pi): otevřete terminál ve složce Heybe a napište: sh Heybe_Linux.sh
   (Na Linuxu zatím nevyzkoušeno.)
 - PRVNÍ INSTALACE: pokud jste Heybe stáhli z GitHubu, modely v balíčku nejsou.
   Stránka vám řekne: „Knihovna a nastavení“ → „První instalace“ → souhlas

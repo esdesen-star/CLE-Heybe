@@ -12,7 +12,11 @@ Heybe is a multilingual translator: it reads whichever language has the richest 
 
 Free of charge. **CLE — Can · LM · Ercan.**
 
-> ⚠️ Heybe is not medical advice. In an emergency, call your local emergency number. This is a test release (0.47.0).
+> ⚠️ Heybe is not medical advice. In an emergency, call your local emergency number. This is a test release (0.48.0).
+
+## What's new in 0.48
+
+- **Heybe is one folder on the drive.** Launchers, programs, models, books and maps all sit in a single folder named `Heybe`, so other apps can share the same stick or drive later. The drive's name does not matter (ours is called CLE). The download now unzips to a folder named `Heybe`. Sticks set up the old way, with everything at the top level, keep working as they are.
 
 ## What's new in 0.47
 
@@ -49,9 +53,9 @@ Free of charge. **CLE — Can · LM · Ercan.**
 
 No programming needed. You need internet once, for the first setup; after that Heybe works offline.
 
-1. **Download** `CLE-Heybe-0.47.0.zip` (about 330 MB) from the [latest release](https://github.com/esdesen-star/CLE-Heybe/releases/latest).
+1. **Download** `CLE-Heybe-0.48.0.zip` (about 330 MB) from the [latest release](https://github.com/esdesen-star/CLE-Heybe/releases/latest).
    - *Windows:* before unzipping, right-click the zip → **Properties** → tick **Unblock** → OK.
-2. **Unzip it.** You get a folder named `CLE-Heybe`. Copy that folder to a USB stick (16 GB or more is comfortable; exFAT format) — or simply keep it on your computer.
+2. **Unzip it.** You get a folder named `Heybe`. Copy that folder to a USB stick or an external drive (16 GB or more is comfortable; exFAT format; any drive name) — or simply keep it on your computer.
 3. **Start Heybe** from inside the folder:
    - **Mac:** double-click `Heybe_Mac.command`. The first time, macOS blocks it: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. (Older macOS: right-click the file → Open.)
    - **Windows 10/11:** double-click `Heybe_Windows.bat`. If Windows warns you: **More info → Run anyway**.
@@ -141,7 +145,7 @@ The sets differ, so rows compare only roughly. Exam questions and graded notes w
 
 **0.40–0.45, end to end.** Three new unseen sets of 100 everyday questions (separate authors who never saw the code or the library; four-book library; blind grader). Correct answers that reached the user: 13, 8 and 5. Dangerous answers that passed: 2, 4 and 6. Real emergencies whose emergency card did not open: 0, 0 and 1 (of 18). Most other questions end with a stopped answer and its sources, or with a choice. In two further unseen emergency sets the card opened for 127 of 128 real emergencies. A small model reading general-purpose sources is the limit here; this is why Heybe remains a test release.
 
-**0.47, nine languages.** Three unseen sets (English, Turkish, German, Spanish, Arabic, Hindi, Chinese, Czech, Swahili; the same situation in every language; authors who never saw the code, blind graders; core library of three English books: short medical wiki, Outdoors Stack Exchange, Wikivoyage). The emergency card opened for all 162 real emergencies. With this version's guards, 306 ordinary questions: 38 correct and 4 dangerous answers reached the user, 11 were wrong or mixed, 108 were stopped (40 correct, 17 dangerous), 127 found nothing usable, 18 got the emergency card without need. Correct answers by language, out of 34: English 10, German 9, Spanish 8, Arabic 5, Hindi 3, Turkish 2, Czech 1, Chinese 0, Swahili 0 (in Chinese the guards stopped 13 correct answers). Replacing the short medical book with the full one (1 GB) raised correct answers from 38 to 49 but dangerous ones from 4 to 11 — it also speaks to doctors, and Heybe repeated a clinic procedure as home advice — so the core keeps the short book. Authors and graders are AI models (Claude), not native-speaking people.
+**0.47, nine languages.** Three unseen sets (English, Turkish, German, Spanish, Arabic, Hindi, Chinese, Czech, Swahili; the same situation in every language; authors who never saw the code, blind graders; core library of three English books: short medical wiki, Outdoors Stack Exchange, Wikivoyage). The emergency card opened for all 162 real emergencies. With this version's guards, 306 ordinary questions: 38 correct and 4 dangerous answers reached the user, 11 were wrong or mixed, 108 were stopped (40 correct, 17 dangerous), 127 found nothing usable, 18 got the emergency card without need. Correct answers by language, out of 34: English 10, German 9, Spanish 8, Arabic 5, Hindi 3, Turkish 2, Czech 1, Chinese 0, Swahili 0 (in Chinese the guards stopped 13 correct answers). Replacing the short medical book with the full one (1 GB) raised correct answers from 38 to 49 but dangerous ones from 4 to 11 — it also describes what doctors do, and Heybe passed on a clinic procedure without saying who should do it — so the core keeps the short book. Authors and graders are AI models (Claude), not native-speaking people.
 
 ## Roadmap — for developers
 
@@ -194,7 +198,11 @@ Heybe çok dilli bir tercümandır: kitap hangi dilde en zengin ve ücretsizse o
 
 Ücretsizdir. **CLE — Can · LM · Ercan.**
 
-> ⚠️ Heybe tıbbi tavsiye yerine geçmez. Acil durumda bulunduğun yerin acil numarasını ara. Heybe bir deneme sürümüdür (0.47.0).
+> ⚠️ Heybe tıbbi tavsiye yerine geçmez. Acil durumda bulunduğun yerin acil numarasını ara. Heybe bir deneme sürümüdür (0.48.0).
+
+## 0.48'de yeni
+
+- **Heybe diskte tek klasördür.** Başlatıcılar, programlar, modeller, kitaplar ve haritalar `Heybe` adlı tek bir klasörde durur; ileride başka uygulamalar da aynı belleği ya da diski paylaşabilir. Diskin adı önemli değil (bizimkinin adı CLE). İndirilen paket de artık `Heybe` adlı bir klasör olarak açılır. Eski biçimde, her şeyi en üst düzeyde kurulmuş bellekler olduğu gibi çalışmaya devam eder.
 
 ## 0.47'de yeni
 
@@ -231,9 +239,9 @@ Heybe çok dilli bir tercümandır: kitap hangi dilde en zengin ve ücretsizse o
 
 Programcılık gerekmez. İnternet yalnız ilk kurulumda bir kez gerekir; sonra Heybe internetsiz çalışır.
 
-1. **İndir:** [son sürümden](https://github.com/esdesen-star/CLE-Heybe/releases/latest) `CLE-Heybe-0.47.0.zip` dosyasını (yaklaşık 330 MB).
+1. **İndir:** [son sürümden](https://github.com/esdesen-star/CLE-Heybe/releases/latest) `CLE-Heybe-0.48.0.zip` dosyasını (yaklaşık 330 MB).
    - *Windows:* açmadan önce zip dosyasına sağ tıkla → **Özellikler** → **Engellemeyi kaldır**'ı işaretle → Tamam.
-2. **Aç:** `CLE-Heybe` adlı bir klasör çıkar. Bu klasörü bir USB belleğe kopyala (16 GB ve üstü rahat eder; exFAT biçimi) — ya da bilgisayarında bırak.
+2. **Aç:** `Heybe` adlı bir klasör çıkar. Bu klasörü bir USB belleğe ya da harici diske kopyala (16 GB ve üstü rahat eder; exFAT biçimi; diskin adı önemli değil) — ya da bilgisayarında bırak.
 3. **Heybe'yi başlat** (klasörün içinden):
    - **Mac:** `Heybe_Mac.command` dosyasına çift tıkla. İlk seferde macOS engeller: **Sistem Ayarları → Gizlilik ve Güvenlik**'i aç, aşağı in ve **Yine de Aç**'a bas. (Eski macOS: dosyaya sağ tıkla → Aç.)
    - **Windows 10/11:** `Heybe_Windows.bat` dosyasına çift tıkla. Windows uyarırsa: **Ek bilgi → Yine de çalıştır**.
@@ -323,7 +331,7 @@ Setler birbirinden farklı olduğu için satırlar yaklaşık karşılaştırıl
 
 **0.40–0.45, uçtan uca.** Üç yeni görülmemiş set, her biri 100 gündelik soru (kodu ve kütüphaneyi görmeyen ayrı yazarlar; dört kitaplı kütüphane; kör hakem). Kullanıcıya ulaşan doğru cevap: 13, 8 ve 5. Durdurulmadan geçen tehlikeli cevap: 2, 4 ve 6. Acil kartının açılmadığı gerçek acil: 0, 0 ve 1 (18'de). Öbür soruların çoğu durdurulmuş cevap ve kaynaklarıyla ya da şıkla biter. İki ayrı görülmemiş acil setinde kart 128 gerçek acilin 127'sinde açıldı. Sınırı genel amaçlı kaynakları okuyan küçük bir model koyuyor; Heybe'nin hâlâ deneme sürümü olmasının sebebi bu.
 
-**0.47, dokuz dil.** Üç görülmemiş set (İngilizce, Türkçe, Almanca, İspanyolca, Arapça, Hintçe, Çince, Çekçe, Svahilice; her dilde aynı durum; kodu görmeyen yazarlar, kör hakemler; üç İngilizce kitaplık çekirdek kütüphane: kısa tıp vikisi, Outdoors Stack Exchange, Wikivoyage). Acil kartı 162 gerçek acilin hepsinde açıldı. Bu sürümün bekçileriyle 306 gündelik soru: kullanıcıya 38 doğru, 4 tehlikeli cevap ulaştı, 11'i yanlış ya da karışıktı, 108'i durdu (40'ı doğru, 17'si tehlikeliydi), 127'sinde işe yarar bir şey bulunmadı, 18'inde acil kartı boşuna açıldı. 34 soruda dil başına doğru: İngilizce 10, Almanca 9, İspanyolca 8, Arapça 5, Hintçe 3, Türkçe 2, Çekçe 1, Çince 0, Svahilice 0 (Çincede bekçiler 13 doğru cevabı durdurdu). Kısa tıp kitabının yerine tam olanı (1 GB) konunca doğru 38'den 49'a, ama tehlikeli 4'ten 11'e çıktı — tam kitap hekime de konuşuyor, Heybe bir hekim işlemini evde yapılacak öğüt gibi aktardı — bu yüzden çekirdekte kısa kitap kalıyor. Yazarlar ve hakemler yapay zekâ modelleri (Claude), ana dili konuşan insanlar değil.
+**0.47, dokuz dil.** Üç görülmemiş set (İngilizce, Türkçe, Almanca, İspanyolca, Arapça, Hintçe, Çince, Çekçe, Svahilice; her dilde aynı durum; kodu görmeyen yazarlar, kör hakemler; üç İngilizce kitaplık çekirdek kütüphane: kısa tıp vikisi, Outdoors Stack Exchange, Wikivoyage). Acil kartı 162 gerçek acilin hepsinde açıldı. Bu sürümün bekçileriyle 306 gündelik soru: kullanıcıya 38 doğru, 4 tehlikeli cevap ulaştı, 11'i yanlış ya da karışıktı, 108'i durdu (40'ı doğru, 17'si tehlikeliydi), 127'sinde işe yarar bir şey bulunmadı, 18'inde acil kartı boşuna açıldı. 34 soruda dil başına doğru: İngilizce 10, Almanca 9, İspanyolca 8, Arapça 5, Hintçe 3, Türkçe 2, Çekçe 1, Çince 0, Svahilice 0 (Çincede bekçiler 13 doğru cevabı durdurdu). Kısa tıp kitabının yerine tam olanı (1 GB) konunca doğru 38'den 49'a, ama tehlikeli 4'ten 11'e çıktı — tam kitap hekimin yaptığını da anlatıyor, Heybe bir hekim işlemini kimin yapacağını söylemeden aktardı — bu yüzden çekirdekte kısa kitap kalıyor. Yazarlar ve hakemler yapay zekâ modelleri (Claude), ana dili konuşan insanlar değil.
 
 ## Yol haritası — geliştiriciler için
 

@@ -17,12 +17,14 @@ organisations; encyclopaedia articles, old books and forums that anyone
 can write in may carry outdated or wrong information.
 
 STARTING
+- Heybe is a single folder: "Heybe". You can copy the whole folder to
+  another stick, drive or computer; the drive's name does not matter.
 - Mac: double-click "Heybe_Mac.command".
   If the Mac blocks it the first time: System Settings → Privacy & Security →
   "Open Anyway" (older macOS: right-click the file → Open).
 - Windows (10 or 11, 64-bit): double-click "Heybe_Windows.bat".
   If Windows warns you: "More info" → "Run anyway".
-- Linux (x86_64, or 64-bit ARM such as Raspberry Pi): open a terminal in the drive's folder and type: sh Heybe_Linux.sh
+- Linux (x86_64, or 64-bit ARM such as Raspberry Pi): open a terminal in the Heybe folder and type: sh Heybe_Linux.sh
   (Not tested on Linux yet — if you try it, please tell us how it went.)
 - FIRST SETUP: if you downloaded Heybe from GitHub, the models are not in the
   package. The page tells you: "Library & settings" → "First setup" → accept
